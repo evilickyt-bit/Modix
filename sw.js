@@ -1,4 +1,4 @@
-const CACHE_NAME = 'modix-pwa-v1';
+const CACHE_NAME = 'modix-pwa-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,9 @@ const ASSETS = [
   './assets/icons/icon-512.jpg',
   './assets/garments/blazer.jpg',
   './assets/garments/shirt.jpg',
-  './assets/garments/trousers.jpg'
+  './assets/garments/trousers.jpg',
+  './assets/models/look-blazer.jpg',
+  './assets/models/look-shirt.jpg'
 ];
 
 self.addEventListener('install', (event) => {

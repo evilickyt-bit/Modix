@@ -51,9 +51,20 @@
 
     <!-- Main Views -->
     <main class="views-container">
-      <!-- SCREEN 1: 3D STAGE -->
-      <section id="screen-stage" class="screen stage-screen active" aria-label="Escenario 3D">
-        <div id="viewport-3d" class="viewport-3d">
+      <!-- SCREEN 1: 3D & HD PHOTOREALISTIC STAGE -->
+      <section id="screen-stage" class="screen stage-screen active" aria-label="Escenario Estudio">
+        <!-- Photorealistic HD Mode (Default) -->
+        <div id="hd-stage" class="hd-stage active" aria-label="Vista fotorrealista HD">
+          <div id="hd-model-rig" class="hd-model-rig anim-mirror">
+            <img id="hd-model-img" src="./assets/models/look-blazer.jpg" alt="Modelo Modix HD" class="hd-model-img" draggable="false" />
+            <div id="hd-tint-layer" class="hd-tint-layer"></div>
+            <img id="hd-garment-overlay" class="hd-garment-overlay" alt="Prenda personalizada superpuesta" draggable="false" />
+          </div>
+          <div class="hd-vignette"></div>
+        </div>
+
+        <!-- Optional 3D Mesh Mode (Three.js) -->
+        <div id="viewport-3d" class="viewport-3d hidden">
           <div id="webgl-fallback" class="webgl-fallback">
             <p>WebGL no está disponible en este dispositivo. Activa la aceleración de hardware para ver el avatar 3D.</p>
           </div>
@@ -61,9 +72,13 @@
 
         <div class="stage-badge">
           <span class="stage-badge-dot"></span>
-          <span id="stage-status-text">Espejo · 174 cm</span>
+          <span id="stage-status-text">Foto HD · 174 cm</span>
         </div>
-        <div class="stage-hint">Arrastra 360° · Zoom</div>
+
+        <div class="mode-switch" role="group" aria-label="Modo de vista">
+          <button class="mode-pill active" data-mode="hd">Foto HD</button>
+          <button class="mode-pill" data-mode="3d">3D</button>
+        </div>
 
         <!-- One-handed Animation Rail -->
         <div class="anim-rail" role="group" aria-label="Animaciones del avatar">

@@ -237,6 +237,12 @@ html, body {
     radial-gradient(ellipse 80% 55% at 50% 34%, #252429 0%, #141418 52%, #0a0a0c 100%);
   touch-action: none;
   cursor: grab;
+  transition: opacity var(--transition-smooth);
+}
+
+.viewport-3d.hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .viewport-3d:active {
@@ -247,6 +253,164 @@ html, body {
   display: block;
   width: 100% !important;
   height: 100% !important;
+}
+
+/* Photorealistic HD Studio Stage */
+.hd-stage {
+  position: absolute;
+  inset: 0;
+  background: #141416;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  perspective: 1100px;
+  touch-action: none;
+  cursor: grab;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-smooth);
+}
+
+.hd-stage.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hd-stage:active {
+  cursor: grabbing;
+}
+
+.hd-model-rig {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transform-origin: center 42%;
+}
+
+.hd-model-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 12%;
+  user-select: none;
+  transition: opacity 280ms ease, filter 220ms ease;
+}
+
+.hd-tint-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  transition: opacity 260ms ease, background-color 260ms ease;
+}
+
+.hd-garment-overlay {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  width: 44%;
+  max-width: 210px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.55));
+  transition: opacity 260ms ease, transform 220ms ease;
+}
+
+.hd-garment-overlay.visible {
+  opacity: 0.94;
+}
+
+.hd-garment-overlay.bottom-fit {
+  top: 46%;
+  width: 40%;
+}
+
+.hd-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(11, 11, 13, 0.48) 0%, rgba(11, 11, 13, 0) 20%, rgba(11, 11, 13, 0) 64%, rgba(11, 11, 13, 0.85) 100%),
+    radial-gradient(ellipse 75% 70% at 50% 42%, transparent 55%, rgba(0, 0, 0, 0.42) 100%);
+}
+
+@keyframes hdMirror {
+  0%, 100% { transform: scale(1) rotateY(0deg); }
+  50% { transform: scale(1.018) rotateY(4.5deg); }
+}
+
+@keyframes hdCatwalk {
+  0%, 100% { transform: scale(1.03) translateY(0px) rotateY(-2deg); }
+  25% { transform: scale(1.06) translateY(-5px) rotateY(1deg); }
+  50% { transform: scale(1.03) translateY(0px) rotateY(2deg); }
+  75% { transform: scale(1.06) translateY(-5px) rotateY(-1deg); }
+}
+
+@keyframes hdSpin {
+  0% { transform: scale(1.02) rotateY(-7deg); }
+  50% { transform: scale(1.04) rotateY(7deg); }
+  100% { transform: scale(1.02) rotateY(-7deg); }
+}
+
+.hd-model-rig.anim-mirror {
+  animation: hdMirror 5.6s ease-in-out infinite;
+}
+
+.hd-model-rig.anim-catwalk {
+  animation: hdCatwalk 1.9s ease-in-out infinite;
+}
+
+.hd-model-rig.anim-profile {
+  transform: scale(1.04) rotateY(-9deg) translateX(2%);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hd-model-rig.anim-spin360 {
+  animation: hdSpin 4.2s ease-in-out infinite;
+}
+
+/* Foto HD / 3D Switch Pill */
+.mode-switch {
+  position: absolute;
+  top: 4px;
+  right: 14px;
+  z-index: 20;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-hairline);
+  gap: 2px;
+}
+
+.mode-pill {
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.mode-pill.active {
+  background: var(--accent-gold);
+  color: #11100c;
 }
 
 .stage-badge {
@@ -274,21 +438,6 @@ html, body {
   height: 6px;
   border-radius: 50%;
   background: var(--status-emerald);
-}
-
-/* Floating Camera/Gesture Hint */
-.stage-hint {
-  position: absolute;
-  top: 6px;
-  right: 18px;
-  z-index: 12;
-  padding: 5px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-glass);
-  border: 1px solid var(--border-hairline);
-  font-size: 10px;
-  color: var(--text-secondary);
-  letter-spacing: 0.04em;
 }
 
 /* Right-side Quick Animation Rail (one-handed thumb friendly) */

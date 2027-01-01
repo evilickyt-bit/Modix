@@ -16,6 +16,7 @@ const INITIAL_WARDROBE = [
     color: '#202024',
     image: './assets/garments/blazer.jpg',
     textureUrl: './assets/garments/blazer.jpg',
+    hdRender: './assets/models/look-blazer.jpg',
     sleeves: true,
     longSleeve: true,
     roughness: 0.78,
@@ -28,6 +29,7 @@ const INITIAL_WARDROBE = [
     color: '#efe7d8',
     image: './assets/garments/shirt.jpg',
     textureUrl: './assets/garments/shirt.jpg',
+    hdRender: './assets/models/look-shirt.jpg',
     sleeves: true,
     longSleeve: true,
     roughness: 0.42,
@@ -59,10 +61,16 @@ class ModixApp {
     this.wardrobeFilter = 'all';
     this.pendingDigitized = null;
     this.avatar = null;
+    this.viewMode = 'hd';
+    this.hdZoom = 1;
+    this.hdTiltX = 0;
+    this.hdTiltY = 0;
     this.toastTimer = null;
 
     this.init3D();
     this.bindNavigation();
+    this.bindModeSwitch();
+    this.bindHdGestures();
     this.bindStageControls();
     this.bindWardrobe();
     this.bindProfile();
@@ -123,8 +131,81 @@ class ModixApp {
 
     document.getElementById('btn-reset-camera').addEventListener('click', () => {
       this.avatar?.resetCamera();
+      this.hdZoom = 1;
+      this.hdTiltX = 0;
+      this.hdTiltY = 0;
+      this.applyHdAdjustments();
       this.toast('Cámara centrada');
     });
+  }
+
+  bindModeSwitch() {
+    const hdStage = document.getElementById('hd-stage');
+    const viewport3d = document.getElementById('viewport-3d');
+    document.querySelectorAll('.mode-pill[data-mode]').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const mode = pill.dataset.mode;
+        this.viewMode = mode;
+        document.querySelectorAll('.mode-pill[data-mode]').forEach((p) => p.classList.toggle('active', p === pill));
+        if (mode === 'hd') {
+          hdStage.classList.add('active');
+          viewport3d.classList.add('hidden');
+        } else {
+          hdStage.classList.remove('active');
+          viewport3d.classList.remove('hidden');
+          window.dispatchEvent(new Event('resize'));
+        }
+        this.updateStageBadge();
+      });
+    });
+  }
+
+  bindHdGestures() {
+    const hdStage = document.getElementById('hd-stage');
+    const rig = document.getElementById('hd-model-rig');
+    if (!hdStage || !rig) return;
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    hdStage.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging || this.viewMode !== 'hd') return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      startX = e.clientX;
+      startY = e.clientY;
+      this.hdTiltY = Math.max(-14, Math.min(14, this.hdTiltY + dx * 0.14));
+      this.hdTiltX = Math.max(-6, Math.min(6, this.hdTiltX - dy * 0.08));
+      rig.style.animation = 'none';
+      this.applyHdAdjustments();
+    });
+    window.addEventListener('pointerup', () => {
+      dragging = false;
+    });
+    hdStage.addEventListener('wheel', (e) => {
+      if (this.viewMode !== 'hd') return;
+      e.preventDefault();
+      this.hdZoom = Math.max(0.95, Math.min(1.65, this.hdZoom - e.deltaY * 0.001));
+      this.applyHdAdjustments();
+    }, { passive: false });
+  }
+
+  applyHdAdjustments() {
+    const img = document.getElementById('hd-model-img');
+    const rig = document.getElementById('hd-model-rig');
+    if (!img || !rig || !this.avatar) return;
+    const s = this.avatar.state;
+    const widthScale = 0.94 + ((s.weight - 45) / 75) * 0.14 + (s.shoulders - 1) * 0.18;
+    const heightScale = 0.96 + ((s.height - 150) / 50) * 0.08;
+    img.style.transform = `scale(${(widthScale * this.hdZoom).toFixed(3)}, ${(heightScale * this.hdZoom).toFixed(3)})`;
+    if (this.hdTiltX !== 0 || this.hdTiltY !== 0) {
+      rig.style.transform = `rotateY(${this.hdTiltY.toFixed(1)}deg) rotateX(${this.hdTiltX.toFixed(1)}deg)`;
+    }
   }
 
   bindStageControls() {
@@ -145,11 +226,20 @@ class ModixApp {
     });
 
     // Animation rail
+    const hdRig = document.getElementById('hd-model-rig');
     document.querySelectorAll('.rail-btn[data-anim]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const mode = btn.dataset.anim;
         document.querySelectorAll('.rail-btn[data-anim]').forEach((b) => b.classList.toggle('active', b === btn));
         this.avatar?.setAnimation(mode);
+        if (hdRig) {
+          this.hdTiltX = 0;
+          this.hdTiltY = 0;
+          hdRig.style.animation = '';
+          hdRig.style.transform = '';
+          hdRig.classList.remove('anim-mirror', 'anim-catwalk', 'anim-profile', 'anim-spin360');
+          hdRig.classList.add(`anim-${mode}`);
+        }
         this.updateStageBadge();
       });
     });
@@ -176,6 +266,7 @@ class ModixApp {
         const val = parseFloat(input.value);
         if (label) label.textContent = fmt(val);
         this.avatar?.updateState({ [prop]: val });
+        this.applyHdAdjustments();
         if (prop === 'height') {
           this.updateStageBadge();
           const profH = document.getElementById('prof-height');
@@ -207,6 +298,18 @@ class ModixApp {
       sw.addEventListener('click', () => {
         document.querySelectorAll('#skin-swatches .swatch').forEach((s) => s.classList.toggle('active', s === sw));
         this.avatar?.updateState({ skinTone: sw.dataset.skin });
+        const img = document.getElementById('hd-model-img');
+        if (img) {
+          const toneFilters = {
+            '#f1d3be': 'brightness(1.12) contrast(0.98)',
+            '#e4be9d': 'brightness(1.06)',
+            '#d8aa86': 'brightness(1)',
+            '#b98662': 'brightness(0.94) saturate(1.08)',
+            '#8c5c3e': 'brightness(0.84) saturate(1.12)',
+            '#5a3825': 'brightness(0.74) contrast(1.06) saturate(1.14)'
+          };
+          img.style.filter = toneFilters[sw.dataset.skin] || 'none';
+        }
         this.updateAdvisorUI();
       });
     });
@@ -216,7 +319,8 @@ class ModixApp {
     const el = document.getElementById('stage-status-text');
     if (!el || !this.avatar) return;
     const animLabel = ANIM_LABELS[this.avatar.state.animation] || 'Estudio';
-    el.textContent = `${animLabel} · ${this.avatar.state.height} cm`;
+    const modeLabel = this.viewMode === 'hd' ? 'Foto HD' : '3D';
+    el.textContent = `${modeLabel} · ${animLabel} · ${this.avatar.state.height} cm`;
   }
 
   bindWardrobe() {
@@ -299,6 +403,31 @@ class ModixApp {
     } else {
       this.avatar.updateState({ equippedBottom: garment });
     }
+
+    // Update Photorealistic HD studio view
+    const hdImg = document.getElementById('hd-model-img');
+    const overlay = document.getElementById('hd-garment-overlay');
+    const tint = document.getElementById('hd-tint-layer');
+    if (tint) tint.style.opacity = '0';
+
+    if (garment.hdRender && hdImg) {
+      hdImg.style.opacity = '0.35';
+      setTimeout(() => {
+        hdImg.src = garment.hdRender;
+        hdImg.style.opacity = '1';
+      }, 120);
+      if (overlay) {
+        overlay.classList.remove('visible', 'bottom-fit');
+        overlay.removeAttribute('src');
+      }
+    } else if (garment.segmented && overlay) {
+      overlay.src = garment.image;
+      overlay.classList.add('visible');
+      overlay.classList.toggle('bottom-fit', garment.category === 'bottom');
+    } else if (garment.category === 'bottom' && overlay && !garment.segmented) {
+      overlay.classList.remove('visible', 'bottom-fit');
+    }
+
     this.renderWardrobe();
     this.updateAdvisorUI();
     this.toast(`Probando: ${garment.name}`);
@@ -376,7 +505,12 @@ class ModixApp {
             textureUrl: null
           }
         });
-        this.toast(`Tono ${chip.dataset.name} aplicado en 3D`);
+        const tint = document.getElementById('hd-tint-layer');
+        if (tint) {
+          tint.style.backgroundColor = chip.dataset.hex;
+          tint.style.opacity = '0.28';
+        }
+        this.toast(`Tono ${chip.dataset.name} aplicado`);
         this.switchScreen('stage');
       });
     });
