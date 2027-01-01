@@ -1,12 +1,12 @@
-import { AvatarEngine } from './3d/avatarEngine.js';
+import { AvatarEngine } from './3d/avatarEngine.js?v=5';
 import {
   analyzeAvatarPhoto,
   getApiStatuses,
   loadApiConfig,
   removeGarmentBackground,
   saveApiConfig
-} from './services/apiAdapters.js';
-import { evaluateOutfit } from './services/fashionAdvisor.js';
+} from './services/apiAdapters.js?v=5';
+import { evaluateOutfit } from './services/fashionAdvisor.js?v=5';
 
 const INITIAL_WARDROBE = [
   {
