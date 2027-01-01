@@ -1,0 +1,19 @@
+{
+  "name": "Modix — Probador Virtual 3D",
+  "short_name": "Modix",
+  "description": "Probador virtual hiperrealista en 3D con editor anatómico, digitalizador de ropa y asesor de moda IA.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0C0C0E",
+  "theme_color": "#0C0C0E",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./assets/icons/icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

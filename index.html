@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0B0D" />
+  <meta name="description" content="Modix: probador virtual hiperrealista en 3D con editor anatómico, digitalizador de ropa y asesor de moda IA." />
+  <title>Modix — Probador Virtual 3D</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/jpeg" href="./assets/icons/icon-512.jpg" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon-512.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./src/styles/main.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./assets/icons/icon-512.jpg" alt="Modix" class="brand-mark" />
+        <h1 class="brand-title">Modix</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-reset-camera" class="icon-btn" title="Centrar cámara" aria-label="Centrar cámara">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+        <button id="btn-open-api" class="icon-btn" title="Conectar APIs de IA" aria-label="Conectar APIs de IA">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="views-container">
+      <!-- SCREEN 1: 3D STAGE -->
+      <section id="screen-stage" class="screen stage-screen active" aria-label="Escenario 3D">
+        <div id="viewport-3d" class="viewport-3d">
+          <div id="webgl-fallback" class="webgl-fallback">
+            <p>WebGL no está disponible en este dispositivo. Activa la aceleración de hardware para ver el avatar 3D.</p>
+          </div>
+        </div>
+
+        <div class="stage-badge">
+          <span class="stage-badge-dot"></span>
+          <span id="stage-status-text">Espejo · 174 cm</span>
+        </div>
+        <div class="stage-hint">Arrastra 360° · Zoom</div>
+
+        <!-- One-handed Animation Rail -->
+        <div class="anim-rail" role="group" aria-label="Animaciones del avatar">
+          <button class="rail-btn active" data-anim="mirror" title="Mirarse en el espejo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <ellipse cx="12" cy="12" rx="7" ry="10" />
+              <path d="M9.5 8.5 13 5" />
+            </svg>
+            <span>Espejo</span>
+          </button>
+          <button class="rail-btn" data-anim="catwalk" title="Caminar en pasarela">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="12" cy="4.5" r="1.8" />
+              <path d="m10 9 2 4 3 1.5M12 13l-2 6M13.5 13.5 16 19M8.5 10.5l3.5-1.5 2.5 2" />
+            </svg>
+            <span>Camina</span>
+          </button>
+          <button class="rail-btn" data-anim="profile" title="Pose de perfil">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M12 3a5 5 0 0 1 5 5c0 2-1.5 3-1.5 5l1.5 2H12" />
+              <path d="M9 21v-4l-2-3" />
+            </svg>
+            <span>Perfil</span>
+          </button>
+          <button class="rail-btn" data-anim="spin360" title="Rotación 360 grados">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M21 12c0 2.76-4.03 5-9 5s-9-2.24-9-5 4.03-5 9-5" />
+              <path d="m18 5 3 2-3 2" />
+            </svg>
+            <span>360°</span>
+          </button>
+        </div>
+
+        <!-- Bottom Avatar Editor Sheet -->
+        <div id="stage-sheet" class="stage-sheet">
+          <button id="sheet-toggle" class="sheet-handle-btn" aria-label="Expandir o contraer editor">
+            <span class="sheet-handle"></span>
+          </button>
+          <div class="sheet-tabs" role="tablist">
+            <button class="sheet-tab active" data-tab="body" role="tab">Cuerpo</button>
+            <button class="sheet-tab" data-tab="face" role="tab">Rostro</button>
+            <button class="sheet-tab" data-tab="style" role="tab">Estilo</button>
+          </div>
+          <div class="sheet-body">
+            <!-- Body Tab -->
+            <div id="tab-body" class="tab-panel active">
+              <div class="slider-grid">
+                <div class="slider-row">
+                  <div class="slider-label"><span>Altura</span><span id="val-height" class="slider-value">174 cm</span></div>
+                  <input id="sl-height" type="range" min="150" max="200" step="1" value="174" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label"><span>Peso</span><span id="val-weight" class="slider-value">66 kg</span></div>
+                  <input id="sl-weight" type="range" min="45" max="120" step="1" value="66" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label"><span>Hombros</span><span id="val-shoulders" class="slider-value">100%</span></div>
+                  <input id="sl-shoulders" type="range" min="0.82" max="1.24" step="0.01" value="1" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label"><span>Cintura</span><span id="val-waist" class="slider-value">100%</span></div>
+                  <input id="sl-waist" type="range" min="0.78" max="1.28" step="0.01" value="1" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label"><span>Caderas</span><span id="val-hips" class="slider-value">100%</span></div>
+                  <input id="sl-hips" type="range" min="0.82" max="1.28" step="0.01" value="1" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label"><span>Musculatura</span><span id="val-muscle" class="slider-value">45%</span></div>
+                  <input id="sl-muscle" type="range" min="0" max="1" step="0.05" value="0.45" />
+                </div>
+              </div>
+              <div class="chip-row" data-group="somatotype">
+                <button class="chip" data-value="ectomorfo">Ectomorfo</button>
+                <button class="chip active" data-value="mesomorfo">Mesomorfo</button>
+                <button class="chip" data-value="endomorfo">Endomorfo</button>
+              </div>
+            </div>
+
+            <!-- Face Tab -->
+            <div id="tab-face" class="tab-panel">
+              <div class="slider-grid">
+                <div class="slider-row">
+                  <div class="slider-label"><span>Mandíbula</span><span id="val-jaw" class="slider-value">100%</span></div>
+                  <input id="sl-jaw" type="range" min="0.75" max="1.3" step="0.02" value="1" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label"><span>Nariz</span><span id="val-nose" class="slider-value">100%</span></div>
+                  <input id="sl-nose" type="range" min="0.75" max="1.35" step="0.02" value="1" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label"><span>Ojos</span><span id="val-eyes" class="slider-value">100%</span></div>
+                  <input id="sl-eyes" type="range" min="0.8" max="1.28" step="0.02" value="1" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label"><span>Postura</span><span id="val-posture" class="slider-value">0°</span></div>
+                  <input id="sl-posture" type="range" min="-0.6" max="0.6" step="0.05" value="0" />
+                </div>
+              </div>
+              <div class="chip-row" data-group="expression">
+                <button class="chip active" data-value="neutral">Neutro</button>
+                <button class="chip" data-value="smile">Sonrisa natural</button>
+                <button class="chip" data-value="serious">Serio editorial</button>
+              </div>
+            </div>
+
+            <!-- Style Tab -->
+            <div id="tab-style" class="tab-panel">
+              <div class="slider-label" style="margin-bottom:7px;"><span>Tono de piel</span></div>
+              <div id="skin-swatches" class="swatch-row" style="margin-bottom:12px;">
+                <button class="swatch" data-skin="#f1d3be" style="background:#f1d3be" aria-label="Piel muy clara"></button>
+                <button class="swatch" data-skin="#e4be9d" style="background:#e4be9d" aria-label="Piel clara"></button>
+                <button class="swatch active" data-skin="#d8aa86" style="background:#d8aa86" aria-label="Piel media cálida"></button>
+                <button class="swatch" data-skin="#b98662" style="background:#b98662" aria-label="Piel oliva"></button>
+                <button class="swatch" data-skin="#8c5c3e" style="background:#8c5c3e" aria-label="Piel trigueña"></button>
+                <button class="swatch" data-skin="#5a3825" style="background:#5a3825" aria-label="Piel profunda"></button>
+              </div>
+              <div class="slider-label" style="margin-bottom:4px;"><span>Cabello</span></div>
+              <div class="chip-row" data-group="hairStyle">
+                <button class="chip" data-value="short">Corto</button>
+                <button class="chip active" data-value="bob">Bob</button>
+                <button class="chip" data-value="long">Largo</button>
+                <button class="chip" data-value="bun">Recogido</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: MI ARMARIO VIRTUAL -->
+      <section id="screen-wardrobe" class="screen" aria-label="Mi Armario Virtual">
+        <div class="screen-scroll">
+          <div class="section-eyebrow">Digitalizador Real</div>
+          <h2 class="section-title">Mi Armario Virtual</h2>
+          <p class="section-subtitle">Sube una foto de tu prenda. Recortamos el fondo y ajustamos el corte al cuerpo de tu avatar 3D.</p>
+
+          <div class="panel">
+            <div class="upload-zone" id="garment-upload-zone">
+              <input id="input-garment-file" type="file" accept="image/*" capture="environment" />
+              <div class="upload-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+              </div>
+              <div class="upload-title">Fotografiar o subir prenda</div>
+              <div class="upload-meta">Segmentación automática · Extracción de color real</div>
+            </div>
+
+            <div id="digitize-preview" class="digitize-preview">
+              <div class="digitize-canvas-box">
+                <canvas id="digitize-canvas"></canvas>
+              </div>
+              <div class="digitize-meta">
+                <input id="new-garment-name" class="input-dark" type="text" placeholder="Nombre (ej. Chaqueta lino)" />
+                <div class="form-row-2">
+                  <select id="new-garment-category" class="select-dark">
+                    <option value="top">Superior</option>
+                    <option value="bottom">Inferior</option>
+                  </select>
+                  <button id="btn-save-garment" class="btn-primary" style="padding:9px 10px;font-size:11px;">Probar</button>
+                </div>
+                <span id="digitize-mode-label" style="font-size:10px;color:var(--status-emerald);">Fondo eliminado localmente</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-pills" id="wardrobe-filters">
+            <button class="chip active" data-filter="all">Todas</button>
+            <button class="chip" data-filter="top">Superiores</button>
+            <button class="chip" data-filter="bottom">Inferiores</button>
+          </div>
+
+          <div id="wardrobe-grid" class="wardrobe-grid"></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: ASESOR DE MODA IA -->
+      <section id="screen-advisor" class="screen" aria-label="Asesor de Moda IA">
+        <div class="screen-scroll">
+          <div class="section-eyebrow">Estilismo Inteligente</div>
+          <h2 class="section-title">Asesor de Moda IA</h2>
+          <p class="section-subtitle">Diagnóstico en tiempo real basado en tus proporciones, estatura y tono de piel.</p>
+
+          <div class="panel">
+            <div class="score-banner">
+              <div class="score-circle">
+                <span id="ai-score-number" class="score-number">94</span>
+                <span class="score-unit">Match</span>
+              </div>
+              <div class="score-copy">
+                <h3 id="ai-headline">Match de Lujo</h3>
+                <p id="ai-summary">Análisis personalizado según tu perfil anatómico.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Paleta que te favorece</span>
+              <span id="ai-tone-badge" class="status-pill ready">Tez media</span>
+            </div>
+            <div id="ai-palette" class="palette-strip"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Evaluación del Outfit</span>
+            </div>
+            <div id="ai-insights" class="insight-list"></div>
+          </div>
+
+          <button id="btn-apply-look" class="btn-primary">Aplicar look recomendado en 3D</button>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: ESCÁNER / ONBOARDING Y APIs -->
+      <section id="screen-profile" class="screen" aria-label="Perfil y Escáner">
+        <div class="screen-scroll">
+          <div class="section-eyebrow">Escáner Biométrico</div>
+          <h2 class="section-title">Tu Avatar HD</h2>
+          <p class="section-subtitle">Sube una foto frontal o configura tus medidas para generar la base anatómica exacta.</p>
+
+          <div class="panel">
+            <div class="upload-zone">
+              <input id="input-avatar-photo" type="file" accept="image/*" capture="user" />
+              <div class="upload-title">Subir foto frontal de rostro o cuerpo</div>
+              <div class="upload-meta">Preparado para MediaPipe Pose / Face Landmarker</div>
+            </div>
+            <div id="avatar-photo-row" class="photo-preview-row" style="display:none;">
+              <img id="avatar-photo-img" class="avatar-photo-preview" alt="Foto de referencia" />
+              <div>
+                <div style="font-size:12px;font-weight:600;">Referencia cargada</div>
+                <div id="avatar-photo-note" style="font-size:11px;color:var(--text-secondary);">Lista para análisis IA</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Medidas Base</span>
+            </div>
+            <div class="form-row-2" style="margin-bottom:12px;">
+              <div>
+                <label class="field-label" for="prof-height">Altura (cm)</label>
+                <input id="prof-height" class="input-dark" type="number" min="150" max="200" value="174" />
+              </div>
+              <div>
+                <label class="field-label" for="prof-weight">Peso (kg)</label>
+                <input id="prof-weight" class="input-dark" type="number" min="45" max="120" value="66" />
+              </div>
+            </div>
+            <button id="btn-sync-profile" class="btn-secondary">Sincronizar con Avatar 3D</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Enchufes Cloud IA</span>
+            </div>
+            <div class="api-row">
+              <div>
+                <div class="api-name">IDM-VTON / Try-On</div>
+                <div class="api-desc">Render fotorrealista de ropa</div>
+              </div>
+              <span id="status-tryon" class="status-pill">Local 3D</span>
+            </div>
+            <div class="api-row">
+              <div>
+                <div class="api-name">remove.bg API</div>
+                <div class="api-desc">Recorte profesional de prendas</div>
+              </div>
+              <span id="status-removebg" class="status-pill">Canvas Local</span>
+            </div>
+            <div class="api-row">
+              <div>
+                <div class="api-name">MediaPipe / Vision</div>
+                <div class="api-desc">Mapeo facial y pose corporal</div>
+              </div>
+              <span id="status-vision" class="status-pill">Listo</span>
+            </div>
+            <button id="btn-config-api-inline" class="btn-secondary" style="margin-top:12px;">Configurar Endpoints API</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-item active" data-screen="stage">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2 3 7v10l9 5 9-5V7z" />
+          <path d="m3 7 9 5 9-5M12 22V12" />
+        </svg>
+        <span>Estudio</span>
+      </button>
+      <button class="nav-item" data-screen="wardrobe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
+        </svg>
+        <span>Armario</span>
+      </button>
+      <button class="nav-item" data-screen="advisor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+        </svg>
+        <span>Asesor IA</span>
+      </button>
+      <button class="nav-item" data-screen="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+        </svg>
+        <span>Escáner</span>
+      </button>
+    </nav>
+
+    <!-- Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- API Configuration Modal -->
+    <div id="api-modal" class="modal-backdrop" aria-hidden="true">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 class="modal-title">Conexión APIs IA</h3>
+          <button id="btn-close-api" class="icon-btn" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+        <div class="helper-note">
+          Las claves se guardan únicamente en tu navegador (`localStorage`). Sin ellas, Modix usa su motor 3D local y recorte de fondo por Canvas.
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="api-tryon-url">Endpoint Virtual Try-On (IDM-VTON)</label>
+          <input id="api-tryon-url" class="input-dark" type="url" placeholder="https://tu-servidor/v1/tryon" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="api-tryon-key">API Key Try-On</label>
+          <input id="api-tryon-key" class="input-dark" type="password" placeholder="sk-..." />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="api-removebg-key">API Key remove.bg</label>
+          <input id="api-removebg-key" class="input-dark" type="password" placeholder="Opcional" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="api-vision-url">Endpoint MediaPipe / Vision</label>
+          <input id="api-vision-url" class="input-dark" type="url" placeholder="https://tu-servidor/v1/landmarks" />
+        </div>
+        <button id="btn-save-api" class="btn-primary">Guardar configuración</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
