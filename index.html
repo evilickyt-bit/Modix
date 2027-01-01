@@ -15,7 +15,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./src/styles/main.css?v=5" />
+  <link rel="stylesheet" href="./src/styles/main.css?v=6" />
+
+  <!-- Librería oficial de Google para visor 3D realista (.glb) -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 
   <script type="importmap">
     {
@@ -38,6 +41,14 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
             <path d="M3 3v5h5" />
+          </svg>
+        </button>
+        <button id="btn-next-avatar" class="icon-btn" title="Siguiente personaje 3D" aria-label="Siguiente personaje 3D">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 3l4 4-4 4" />
+            <path d="M20 7H4" />
+            <path d="M8 21l-4-4 4-4" />
+            <path d="M4 17h16" />
           </svg>
         </button>
         <button id="btn-open-api" class="icon-btn" title="Conectar APIs de IA" aria-label="Conectar APIs de IA">
@@ -63,8 +74,21 @@
           <div class="hd-vignette"></div>
         </div>
 
-        <!-- Optional 3D Mesh Mode (Three.js) -->
+        <!-- 3D Realistic GLB Mode (model-viewer + Ready Player Me) -->
         <div id="viewport-3d" class="viewport-3d hidden">
+          <model-viewer
+            id="avatar-modix"
+            src="https://models.readyplayer.me/64bfa15f0e72c63d7c3934a6.glb"
+            alt="Avatar 3D MODIX"
+            camera-controls
+            autoplay
+            shadow-intensity="1"
+            exposure="1.1"
+            camera-orbit="0deg 85deg 2.6m"
+            min-camera-orbit="auto auto 1.4m"
+            max-camera-orbit="auto auto 4.5m"
+            interaction-prompt="none">
+          </model-viewer>
           <div id="webgl-fallback" class="webgl-fallback">
             <p>WebGL no está disponible en este dispositivo. Activa la aceleración de hardware para ver el avatar 3D.</p>
           </div>
@@ -78,6 +102,20 @@
         <div class="mode-switch" role="group" aria-label="Modo de vista">
           <button class="mode-pill active" data-mode="hd">Foto HD</button>
           <button class="mode-pill" data-mode="3d">3D</button>
+        </div>
+
+        <button id="btn-create-rpm" class="btn-crear-rpm" type="button">✨ Crear Personaje 3D</button>
+
+        <!-- Modal de Ready Player Me para crear personajes diferentes -->
+        <div id="rpm-overlay" aria-hidden="true">
+          <div class="rpm-header">
+            <span>Crea tu personaje 3D y pulsa "Next / Listo"</span>
+            <button id="btn-close-rpm" class="btn-cerrar-rpm" type="button">Cerrar</button>
+          </div>
+          <iframe
+            id="rpm-frame"
+            allow="camera *; microphone *; clipboard-write">
+          </iframe>
         </div>
 
         <!-- One-handed Animation Rail -->
@@ -431,6 +469,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js?v=5"></script>
+  <script type="module" src="./src/app.js?v=6"></script>
 </body>
 </html>

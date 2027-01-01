@@ -1,4 +1,4 @@
-const CACHE_NAME = 'modix-pwa-v5';
+const CACHE_NAME = 'modix-pwa-v6';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

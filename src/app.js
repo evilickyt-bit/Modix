@@ -66,10 +66,18 @@ class ModixApp {
     this.hdTiltX = 0;
     this.hdTiltY = 0;
     this.toastTimer = null;
+    this.modelViewer = document.getElementById('avatar-modix');
+    this.demoModels = [
+      'https://models.readyplayer.me/64bfa15f0e72c63d7c3934a6.glb',
+      'https://models.readyplayer.me/64f1a5e1d52e3a42e8a7f1a1.glb'
+    ];
+    this.demoModelIndex = 0;
+    this.walkTimer = null;
 
     this.init3D();
     this.bindNavigation();
     this.bindModeSwitch();
+    this.bindReadyPlayerMe();
     this.bindHdGestures();
     this.bindStageControls();
     this.bindWardrobe();
@@ -90,10 +98,18 @@ class ModixApp {
         equippedTop: this.wardrobe[0],
         equippedBottom: this.wardrobe[2]
       });
+      if (this.modelViewer) {
+        const threeCanvas = viewport?.querySelector('canvas');
+        if (threeCanvas) threeCanvas.style.display = 'none';
+        const savedGlb = localStorage.getItem('modix_rpm_avatar_url');
+        if (savedGlb) {
+          this.modelViewer.src = savedGlb;
+        }
+      }
       this.updateStageBadge();
     } catch (err) {
       console.error('WebGL initialization error:', err);
-      if (fallback) fallback.style.display = 'flex';
+      if (!this.modelViewer && fallback) fallback.style.display = 'flex';
     }
   }
 
@@ -135,27 +151,39 @@ class ModixApp {
       this.hdTiltX = 0;
       this.hdTiltY = 0;
       this.applyHdAdjustments();
+      if (this.modelViewer) {
+        this.applyModelViewerMode('mirror');
+      }
       this.toast('Cámara centrada');
+    });
+
+    document.getElementById('btn-next-avatar')?.addEventListener('click', () => {
+      this.nextDemoModel();
     });
   }
 
-  bindModeSwitch() {
+  setViewMode(mode) {
     const hdStage = document.getElementById('hd-stage');
     const viewport3d = document.getElementById('viewport-3d');
+    this.viewMode = mode;
+    document.querySelectorAll('.mode-pill[data-mode]').forEach((p) => {
+      p.classList.toggle('active', p.dataset.mode === mode);
+    });
+    if (mode === 'hd') {
+      hdStage?.classList.add('active');
+      viewport3d?.classList.add('hidden');
+    } else {
+      hdStage?.classList.remove('active');
+      viewport3d?.classList.remove('hidden');
+      window.dispatchEvent(new Event('resize'));
+    }
+    this.updateStageBadge();
+  }
+
+  bindModeSwitch() {
     document.querySelectorAll('.mode-pill[data-mode]').forEach((pill) => {
       pill.addEventListener('click', () => {
-        const mode = pill.dataset.mode;
-        this.viewMode = mode;
-        document.querySelectorAll('.mode-pill[data-mode]').forEach((p) => p.classList.toggle('active', p === pill));
-        if (mode === 'hd') {
-          hdStage.classList.add('active');
-          viewport3d.classList.add('hidden');
-        } else {
-          hdStage.classList.remove('active');
-          viewport3d.classList.remove('hidden');
-          window.dispatchEvent(new Event('resize'));
-        }
-        this.updateStageBadge();
+        this.setViewMode(pill.dataset.mode);
       });
     });
   }
@@ -208,6 +236,127 @@ class ModixApp {
     }
   }
 
+  bindReadyPlayerMe() {
+    const btnCreate = document.getElementById('btn-create-rpm');
+    const btnClose = document.getElementById('btn-close-rpm');
+    const overlay = document.getElementById('rpm-overlay');
+    const frame = document.getElementById('rpm-frame');
+    if (!overlay || !frame) return;
+
+    const openCreator = () => {
+      if (!frame.src || frame.src === 'about:blank') {
+        frame.src = 'https://demo.readyplayer.me/avatar?frameApi';
+      }
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+    };
+
+    const closeCreator = () => {
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+    };
+
+    btnCreate?.addEventListener('click', openCreator);
+    btnClose?.addEventListener('click', closeCreator);
+
+    window.addEventListener('message', (event) => {
+      let json = null;
+      try {
+        json = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+      } catch {
+        return;
+      }
+      if (!json || json.source !== 'readyplayerme') return;
+
+      if (json.eventName === 'v1.frame.ready') {
+        frame.contentWindow?.postMessage(
+          JSON.stringify({
+            target: 'readyplayerme',
+            type: 'subscribe',
+            eventName: 'v1.avatar.exported'
+          }),
+          '*'
+        );
+      }
+
+      if (json.eventName === 'v1.avatar.exported' && json.data?.url) {
+        const nuevoGlb = json.data.url;
+        if (this.modelViewer) {
+          this.modelViewer.src = nuevoGlb;
+          localStorage.setItem('modix_rpm_avatar_url', nuevoGlb);
+        }
+        this.setViewMode('3d');
+        closeCreator();
+        this.toast('¡Nuevo personaje 3D cargado!');
+      }
+    });
+  }
+
+  nextDemoModel() {
+    if (!this.modelViewer || !this.demoModels.length) return;
+    this.demoModelIndex = (this.demoModelIndex + 1) % this.demoModels.length;
+    const nextUrl = this.demoModels[this.demoModelIndex];
+    this.modelViewer.src = nextUrl;
+    localStorage.setItem('modix_rpm_avatar_url', nextUrl);
+    if (this.viewMode !== '3d') {
+      this.setViewMode('3d');
+    }
+    this.toast('Personaje 3D cambiado');
+  }
+
+  applyModelViewerMode(modo) {
+    const viewer = this.modelViewer;
+    if (!viewer) return;
+
+    if (this.walkTimer) {
+      clearInterval(this.walkTimer);
+      this.walkTimer = null;
+    }
+
+    if (modo === 'mirror') {
+      viewer.autoRotate = false;
+      viewer.removeAttribute('auto-rotate');
+      viewer.cameraOrbit = '0deg 85deg 2.6m';
+      viewer.setAttribute('camera-orbit', '0deg 85deg 2.6m');
+    } else if (modo === 'catwalk') {
+      viewer.autoRotate = false;
+      viewer.removeAttribute('auto-rotate');
+      viewer.cameraOrbit = '0deg 85deg 2.9m';
+      viewer.setAttribute('camera-orbit', '0deg 85deg 2.9m');
+      if (viewer.availableAnimations && viewer.availableAnimations.length > 0) {
+        const walkAnim = viewer.availableAnimations.find((a) => /walk|run|idle/i.test(a));
+        if (walkAnim) {
+          viewer.animationName = walkAnim;
+          viewer.play?.();
+        }
+      }
+      let t = 0;
+      this.walkTimer = setInterval(() => {
+        t += 0.08;
+        const sway = Math.sin(t) * 6;
+        const orbit = `${sway.toFixed(1)}deg 85deg 2.9m`;
+        viewer.cameraOrbit = orbit;
+        viewer.setAttribute('camera-orbit', orbit);
+      }, 40);
+    } else if (modo === 'profile') {
+      viewer.autoRotate = false;
+      viewer.removeAttribute('auto-rotate');
+      viewer.cameraOrbit = '90deg 85deg 2.6m';
+      viewer.setAttribute('camera-orbit', '90deg 85deg 2.6m');
+    } else if (modo === 'spin360') {
+      viewer.autoRotate = true;
+      viewer.setAttribute('auto-rotate', '');
+    }
+  }
+
+  applyModelViewerMeasures() {
+    if (!this.modelViewer || !this.avatar) return;
+    const s = this.avatar.state;
+    const scaleY = s.height / 174;
+    const scaleX = (s.weight / 66) * 0.45 + s.shoulders * 0.25 + s.waist * 0.15 + s.hips * 0.15;
+    this.modelViewer.style.transform = `scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`;
+  }
+
   bindStageControls() {
     // Collapsible bottom sheet
     const sheet = document.getElementById('stage-sheet');
@@ -232,6 +381,7 @@ class ModixApp {
         const mode = btn.dataset.anim;
         document.querySelectorAll('.rail-btn[data-anim]').forEach((b) => b.classList.toggle('active', b === btn));
         this.avatar?.setAnimation(mode);
+        this.applyModelViewerMode(mode);
         if (hdRig) {
           this.hdTiltX = 0;
           this.hdTiltY = 0;
@@ -267,6 +417,7 @@ class ModixApp {
         if (label) label.textContent = fmt(val);
         this.avatar?.updateState({ [prop]: val });
         this.applyHdAdjustments();
+        this.applyModelViewerMeasures();
         if (prop === 'height') {
           this.updateStageBadge();
           const profH = document.getElementById('prof-height');
