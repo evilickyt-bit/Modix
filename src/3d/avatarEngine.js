@@ -328,30 +328,31 @@ export class AvatarEngine {
   buildHairStyles() {
     this.hairStyles = {};
 
-    // Short editorial crop
+    // Short editorial crop (sits high on crown & back)
     const shortG = new THREE.Group();
-    const cap = this.addMesh(new THREE.SphereGeometry(0.121, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.62), this.hairMat, shortG, [0, 0.055, -0.006]);
-    cap.scale.set(0.9, 1.08, 0.99);
+    const cap = this.addMesh(new THREE.SphereGeometry(0.118, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.5), this.hairMat, shortG, [0, 0.072, -0.014]);
+    cap.scale.set(0.9, 1.06, 0.98);
     this.hairStyles.short = shortG;
 
-    // Sleek Bob
+    // Sleek Bob (back and sides clear of face/eyes)
     const bobG = new THREE.Group();
-    const bobCap = this.addMesh(new THREE.SphereGeometry(0.123, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.65), this.hairMat, bobG, [0, 0.055, -0.006]);
-    bobCap.scale.set(0.92, 1.1, 1.0);
-    this.addMesh(new THREE.CylinderGeometry(0.118, 0.128, 0.2, 20, 1, true, Math.PI * 0.35, Math.PI * 1.3), this.hairMat, bobG, [0, -0.02, -0.02]);
+    const bobCap = this.addMesh(new THREE.SphereGeometry(0.121, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.52), this.hairMat, bobG, [0, 0.072, -0.014]);
+    bobCap.scale.set(0.92, 1.08, 1.0);
+    const bobBack = this.addMesh(new THREE.CylinderGeometry(0.114, 0.124, 0.19, 20, 1, false, Math.PI * 0.55, Math.PI * 0.9), this.hairMat, bobG, [0, -0.01, -0.018]);
+    bobBack.rotation.y = Math.PI;
     this.hairStyles.bob = bobG;
 
     // Long Waves
     const longG = new THREE.Group();
-    const longCap = this.addMesh(new THREE.SphereGeometry(0.123, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.65), this.hairMat, longG, [0, 0.055, -0.006]);
-    longCap.scale.set(0.92, 1.1, 1.0);
-    this.addMesh(new THREE.BoxGeometry(0.21, 0.34, 0.07), this.hairMat, longG, [0, -0.11, -0.078]);
+    const longCap = this.addMesh(new THREE.SphereGeometry(0.121, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.52), this.hairMat, longG, [0, 0.072, -0.014]);
+    longCap.scale.set(0.92, 1.08, 1.0);
+    this.addMesh(new THREE.BoxGeometry(0.2, 0.34, 0.075), this.hairMat, longG, [0, -0.1, -0.082]);
     this.hairStyles.long = longG;
 
     // Sculpted Bun
     const bunG = new THREE.Group();
-    const bunCap = this.addMesh(new THREE.SphereGeometry(0.12, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.6), this.hairMat, bunG, [0, 0.055, -0.006]);
-    bunCap.scale.set(0.89, 1.08, 0.98);
+    const bunCap = this.addMesh(new THREE.SphereGeometry(0.118, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.5), this.hairMat, bunG, [0, 0.072, -0.014]);
+    bunCap.scale.set(0.89, 1.06, 0.98);
     this.addMesh(new THREE.SphereGeometry(0.055, 18, 18), this.hairMat, bunG, [0, 0.12, -0.11]);
     this.hairStyles.bun = bunG;
 
@@ -360,31 +361,36 @@ export class AvatarEngine {
 
   buildArm(side) {
     const shoulder = new THREE.Group();
-    shoulder.position.set(side * 0.215, 0.26, 0);
+    shoulder.position.set(side * 0.21, 0.26, 0);
     this.chestGroup.add(shoulder);
 
-    // Shoulder joint sphere
+    // Shoulder joint sphere + sleeve cap
     this.addMesh(new THREE.SphereGeometry(0.058, 16, 16), this.skinMat, shoulder, [0, 0, 0]);
+    const shoulderSleeve = this.addMesh(new THREE.SphereGeometry(0.068, 18, 18), this.topMat, shoulder, [0, 0.005, 0]);
+    shoulderSleeve.visible = false;
 
     // Upper arm
     const upper = this.addMesh(new THREE.CapsuleGeometry(0.044, 0.22, 10, 16), this.skinMat, shoulder, [0, -0.15, 0]);
 
     // Adaptive sleeve
-    const sleeve = this.addMesh(new THREE.CylinderGeometry(0.058, 0.05, 0.28, 18), this.topMat, shoulder, [0, -0.13, 0]);
+    const sleeve = this.addMesh(new THREE.CylinderGeometry(0.062, 0.052, 0.31, 18), this.topMat, shoulder, [0, -0.145, 0]);
     sleeve.visible = false;
 
     const elbow = new THREE.Group();
     elbow.position.set(0, -0.29, 0);
     shoulder.add(elbow);
 
+    const elbowSleeve = this.addMesh(new THREE.SphereGeometry(0.052, 14, 14), this.topMat, elbow, [0, 0, 0]);
+    elbowSleeve.visible = false;
+
     const fore = this.addMesh(new THREE.CapsuleGeometry(0.036, 0.22, 10, 16), this.skinMat, elbow, [0, -0.14, 0]);
-    const foreSleeve = this.addMesh(new THREE.CylinderGeometry(0.048, 0.042, 0.22, 16), this.topMat, elbow, [0, -0.1, 0]);
+    const foreSleeve = this.addMesh(new THREE.CylinderGeometry(0.05, 0.043, 0.24, 16), this.topMat, elbow, [0, -0.11, 0]);
     foreSleeve.visible = false;
 
     const hand = this.addMesh(new THREE.SphereGeometry(0.033, 12, 12), this.skinMat, elbow, [0, -0.29, 0]);
     hand.scale.set(0.85, 1.25, 0.55);
 
-    return { shoulder, elbow, upper, fore, sleeve, foreSleeve, side };
+    return { shoulder, elbow, upper, fore, sleeve, foreSleeve, shoulderSleeve, elbowSleeve, side };
   }
 
   buildLeg(side) {
@@ -472,9 +478,15 @@ export class AvatarEngine {
     const hasTop = Boolean(s.equippedTop);
     this.topShell.visible = hasTop;
     [this.leftArm, this.rightArm].forEach((arm) => {
-      arm.sleeve.visible = hasTop && (s.equippedTop?.sleeves !== false);
-      arm.foreSleeve.visible = hasTop && (s.equippedTop?.longSleeve === true);
+      const showSleeves = hasTop && (s.equippedTop?.sleeves !== false);
+      const showFore = hasTop && (s.equippedTop?.longSleeve === true);
+      arm.sleeve.visible = showSleeves;
+      arm.shoulderSleeve.visible = showSleeves;
+      arm.elbowSleeve.visible = showFore;
+      arm.foreSleeve.visible = showFore;
       arm.sleeve.scale.set(armScale * 1.12, 1, armScale * 1.12);
+      arm.shoulderSleeve.scale.set(armScale * 1.12, armScale * 1.05, armScale * 1.12);
+      arm.elbowSleeve.scale.set(armScale * 1.08, armScale * 1.08, armScale * 1.08);
       arm.foreSleeve.scale.set(armScale * 1.08, 1, armScale * 1.08);
     });
     if (hasTop) {

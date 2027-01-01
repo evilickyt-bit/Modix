@@ -295,7 +295,7 @@ html, body {
 .anim-rail {
   position: absolute;
   right: 14px;
-  bottom: calc(var(--nav-height) + var(--safe-bottom) + 178px);
+  top: 96px;
   z-index: 15;
   display: flex;
   flex-direction: column;
@@ -927,21 +927,33 @@ input[type='range']::-webkit-slider-thumb:active {
 }
 
 .palette-chip {
-  height: 50px;
+  height: 54px;
   border-radius: var(--radius-sm);
   display: flex;
   align-items: flex-end;
   padding: 5px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.palette-chip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.65) 100%);
+  pointer-events: none;
 }
 
 .palette-chip span {
+  position: relative;
+  z-index: 1;
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.03em;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  color: #f5f3ee;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
 }
 
 /* Onboarding Photo Preview */
